@@ -41,6 +41,50 @@ npm run dev
 #   → Submit → scored result with per-requirement breakdown → Dashboard reflects completion
 ```
 
+<details>
+<summary><b>Windows — PowerShell / CMD quick start & troubleshooting</b></summary>
+
+**Why `APP_PROFILE=mock python ...` fails on Windows CMD:** `VAR=val command` is bash syntax. On Windows use:
+
+```powershell
+# PowerShell (recommended — works with MobaXterm bash too)
+cd backend
+python -m venv .venv; .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+$env:APP_PROFILE="mock"; $env:DATABASE_URL="sqlite:///./ai_labs.db"; python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# CMD
+cd backend
+python -m venv .venv & .venv\Scripts\activate.bat
+pip install -r requirements.txt
+set APP_PROFILE=mock && set DATABASE_URL=sqlite:///./ai_labs.db && python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Or simply omit the prefix entirely — the defaults in `app/core/config.py` are `APP_PROFILE=mock` and `DATABASE_URL=sqlite:///./ai_labs.db`, so `python -m uvicorn app.main:app` already runs mock with zero keys.
+
+**Fix for `SyntaxError: Missing parentheses in call to 'print'` in `.../site-packages/jose.py` line 546:**
+
+You installed the *old* Py2-only package [`jose`](https://pypi.org/project/jose/) instead of [`python-jose`](https://pypi.org/project/python-jose/). The old package uses `print` without parentheses and crashes on Python 3.
+
+```powershell
+# Windows / macOS / Linux — fix in one command:
+pip uninstall jose -y
+pip install "python-jose[cryptography]==3.5.0" PyJWT==2.8.0
+# Or just reinstall the project's exact deps:
+pip uninstall jose -y; pip install -r backend/requirements.txt
+```
+
+This repo now ships a compatibility layer `backend/app/core/jwt_utils.py` that automatically falls back to `PyJWT` if the broken `jose` is present, so even if you still have `jose` installed the server will start. But uninstalling `jose` is still recommended.
+
+**Still failing?** Ensure Python ≥3.10, recreate the venv, and verify:
+
+```powershell
+python --version
+pip list | findstr /i "jose jwt"
+python -c "from app.core.jwt_utils import jwt; print(jwt.__name__)"
+```
+</details>
+
 ### Docker Compose (mock — still zero external keys)
 
 ```bash

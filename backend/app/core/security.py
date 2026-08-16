@@ -1,6 +1,6 @@
 from fastapi import Depends, HTTPException, Header, Request
 from typing import Optional
-from jose import jwt, JWTError
+from app.core.jwt_utils import jwt, JWTError, jwt_decode  # compat: python-jose or PyJWT, avoids old `jose` SyntaxError on Windows
 from app.core.config import settings
 from sqlalchemy.orm import Session
 from app.database import get_db

@@ -2,7 +2,7 @@ import time
 import uuid
 from datetime import datetime, timedelta
 from typing import Optional, List, Dict, Any
-from jose import jwt
+from app.core.jwt_utils import jwt, jwt_encode, jwt_decode  # compat layer (python-jose / PyJWT) — fixes Windows `pip install jose` SyntaxError
 import httpx
 
 from app.core.config import settings
@@ -43,12 +43,12 @@ def generate_ai_gateway_token(session_id: str, expires_at: datetime) -> str:
             "allowedModels": settings.allowed_models_list
         }
     }
-    token = jwt.encode(payload, settings.secret_key, algorithm=settings.jwt_algorithm)
+    token = jwt_encode(payload, settings.secret_key, algorithm=settings.jwt_algorithm)
     return token
 
 def validate_ai_gateway_token(token: str) -> Dict[str, Any]:
     try:
-        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
+        payload = jwt_decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
         session_id = payload.get("sessionId")
         if not session_id:
             raise ValueError("Token missing sessionId")
