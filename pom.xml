@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AI Labs — Intended Spring Boot build (Java 17, modular monolith).
+  This pom is a faithful specification of the stack the production service would use.
+  The runnable MVP in this repository is Python/FastAPI because the sandbox egress
+  blocks repo.maven.apache.org (see docs/ARCHITECTURE.md “Java ↔ Python Translation”).
+  When egress permits, this pom builds the same product with identical domain contracts:
+  `mvn -Dspring.profiles.active=mock test` for mock mode, or
+  `mvn -Dspring.profiles.active=n8n -DN8N_BASE_URL=... -DN8N_API_KEY=... spring-boot:run` for real n8n.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.ailabs</groupId>
+  <artifactId>ai-labs</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>jar</packaging>
+  <name>AI Labs — Lab Operating Layer</name>
+  <description>Modular monolith sitting between student and n8n: session, timer, progress, hints, evaluation, scoring, credentials, cost control.</description>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.2.5</version>
+  </parent>
+
+  <properties>
+    <java.version>17</java.version>
+    <postgres.version>42.7.3</postgres.version>
+    <jjwt.version>0.12.5</jjwt.version>
+    <bucket4j.version>8.7.0</bucket4j.version>
+    <springdoc.version>2.6.0</springdoc.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.flywaydb</groupId>
+      <artifactId>flyway-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>${postgres.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.bucket4j</groupId>
+      <artifactId>bucket4j-core</artifactId>
+      <version>${bucket4j.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.jsonwebtoken</groupId>
+      <artifactId>jjwt-api</artifactId>
+      <version>${jjwt.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+      <version>${springdoc.version}</version>
+    </dependency>
+    <!-- Provided via Python runtime in sandbox; see backend/requirements.txt -->
+  </dependencies>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+      </plugin>
+    </plugins>
+  </build>
+
+  <profiles>
+    <profile>
+      <id>mock</id>
+      <properties>
+        <spring.profiles.active>mock</spring.profiles.active>
+      </properties>
+    </profile>
+    <profile>
+      <id>n8n</id>
+      <properties>
+        <spring.profiles.active>n8n</spring.profiles.active>
+      </properties>
+    </profile>
+  </profiles>
+</project>

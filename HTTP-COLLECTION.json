@@ -1,0 +1,29 @@
+{
+  "info": { "name": "AI Labs — HTTP Collection", "_postman_id": "ai-labs-mvp" },
+  "item": [
+    { "name": "List labs", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/labs", "header": [{ "key": "X-User-Id", "value": "00000000-0000-0000-0000-000000000001" }] } },
+    { "name": "Get LAB-001 by code", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/labs/LAB-001" } },
+    { "name": "Start session", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/labs/{{labId}}/sessions", "header": [{ "key": "X-User-Id", "value": "00000000-0000-0000-0000-000000000001" }] } },
+    { "name": "Status poll (lightweight)", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/lab-sessions/{{sessionId}}/status" } },
+    { "name": "Progress", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/lab-sessions/{{sessionId}}/progress" } },
+    { "name": "Hints already served", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/lab-sessions/{{sessionId}}/hints" } },
+    { "name": "Request next hint (auto-picks lowest unmet)", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/lab-sessions/{{sessionId}}/hints/request", "body": { "mode": "raw", "raw": "{}" } } },
+    { "name": "Request hint for specific requirement", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/lab-sessions/{{sessionId}}/hints/request", "body": { "mode": "raw", "raw": "{\"requirementId\":\"{{requirementId}}\"}" } } },
+    { "name": "Mock: add CHAT_TRIGGER", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/test/environments/{{sessionId}}/simulate", "body": { "mode": "raw", "raw": "{\"action\":\"add_node\",\"nodeType\":\"CHAT_TRIGGER\",\"nodeId\":\"n1\"}" } } },
+    { "name": "Mock: add AI_AGENT", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/test/environments/{{sessionId}}/simulate", "body": { "mode": "raw", "raw": "{\"action\":\"add_node\",\"nodeType\":\"AI_AGENT\",\"nodeId\":\"n2\"}" } } },
+    { "name": "Mock: add CHAT_MODEL", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/test/environments/{{sessionId}}/simulate", "body": { "mode": "raw", "raw": "{\"action\":\"add_node\",\"nodeType\":\"CHAT_MODEL\",\"nodeId\":\"n3\"}" } } },
+    { "name": "Mock: connect Agent→Model", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/test/environments/{{sessionId}}/simulate", "body": { "mode": "raw", "raw": "{\"action\":\"connect\",\"sourceNodeId\":\"n2\",\"targetNodeId\":\"n3\"}" } } },
+    { "name": "Mock: set systemMessage", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/test/environments/{{sessionId}}/simulate", "body": { "mode": "raw", "raw": "{\"action\":\"set_param\",\"nodeId\":\"n2\",\"parameterPath\":\"systemMessage\",\"value\":\"You are a helpful assistant for customer support. Be concise.\"}" } } },
+    { "name": "Mock: trigger SUCCESS execution", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/test/environments/{{sessionId}}/simulate", "body": { "mode": "raw", "raw": "{\"action\":\"execution\",\"status\":\"SUCCESS\"}" } } },
+    { "name": "Submit (manual)", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/lab-sessions/{{sessionId}}/submit" } },
+    { "name": "Result", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/lab-sessions/{{sessionId}}/result" } },
+    { "name": "Student progress", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/students/me/progress" } },
+    { "name": "Student history", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/students/me/lab-history" } },
+    { "name": "Instructor: active sessions", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/instructor/labs/{{labId}}/active-sessions", "header": [{ "key": "X-User-Id", "value": "00000000-0000-0000-0000-000000000002" }, { "key": "X-User-Role", "value": "INSTRUCTOR" }] } },
+    { "name": "Instructor: session detail", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/instructor/lab-sessions/{{sessionId}}", "header": [{ "key": "X-User-Id", "value": "00000000-0000-0000-0000-000000000002" }, { "key": "X-User-Role", "value": "INSTRUCTOR" }] } },
+    { "name": "Instructor: analytics", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/instructor/labs/{{labId}}/analytics", "header": [{ "key": "X-User-Id", "value": "00000000-0000-0000-0000-000000000002" }, { "key": "X-User-Role", "value": "INSTRUCTOR" }] } },
+    { "name": "Admin: import lab (LAB-002 example)", "request": { "method": "POST", "url": "{{baseUrl}}/api/v1/admin/labs/import", "header": [{ "key": "X-User-Id", "value": "00000000-0000-0000-0000-000000000003" }, { "key": "X-User-Role", "value": "ADMIN" }], "body": { "mode": "raw", "raw": "{\"code\":\"LAB-002\",\"title\":\"RAG Pipeline Lab\",\"objective\":\"Build a RAG pipeline\",\"difficulty\":\"INTERMEDIATE\",\"durationMinutes\":60,\"requirements\":[{\"code\":\"RETRIEVER_EXISTS\",\"type\":\"NODE_EXISTS\",\"targetNodeType\":\"RETRIEVER\",\"weight\":30,\"orderIndex\":1}],\"hints\":[{\"requirementCode\":\"RETRIEVER_EXISTS\",\"level\":1,\"content\":\"You need a retriever to fetch context.\"}],\"skillWeights\":{\"RAG\":5}}" } } },
+    { "name": "Internal: AI Gateway (needs session JWT)", "request": { "method": "POST", "url": "{{baseUrl}}/internal/ai-gateway/v1/chat/completions", "header": [{ "key": "Authorization", "value": "Bearer {{aiGatewayToken}}" }], "body": { "mode": "raw", "raw": "{\"model\":\"gpt-4o-mini\",\"messages\":[{\"role\":\"user\",\"content\":\"Hello\"}]}" } } }
+  ],
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:8000" }]
+}
