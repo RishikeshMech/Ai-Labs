@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+test_ailabs.db
+ai_labs.db
+*.db
+*.sqlite
+
+# Node
+node_modules/
+dist/
+.vite/
+.env
+.env.local
+
+# Docker
+pgdata/
+n8n_data/
+
+# OS
+.DS_Store
+*.log
+
+# Secrets
+*.key
+*.pem
